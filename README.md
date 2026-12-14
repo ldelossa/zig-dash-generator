@@ -3,7 +3,10 @@
 This generator routes supported Zig releases through explicit version adapters.
 It renders documentation at build time using the original WASM
 engine, writes static HTML, rewrites internal links, and builds a Dash SQLite
-search index. No JavaScript, server, or network connection is needed to read
+search index. Generated page names use readable symbol names, such as
+`std.mem.Allocator.html`, so Dash search results do not expose opaque IDs.
+Case-insensitive collisions and very long names receive a short digest suffix.
+No JavaScript, server, or network connection is needed to read
 the resulting std documentation.
 
 Requirements: Python 3.9+ and Node.js with WebAssembly support (tested with Node 26). No npm dependencies.

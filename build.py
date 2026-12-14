@@ -10,6 +10,7 @@ import sqlite3
 import subprocess
 import tempfile
 from normalize import finish
+from paths import readable_paths
 from adapters import select, REGISTRY
 
 p = argparse.ArgumentParser(description=__doc__)
@@ -66,6 +67,7 @@ with tempfile.TemporaryDirectory(prefix='zig-dash-') as t:
                     str(src), str(docs), str(index), a.version], check=True)
     result = json.loads(index.read_text())
 finish(docs, result['entries'], result['report'])
+result['report']['readablePages'] = readable_paths(docs, result['entries'])
 result['report']['sourceSha256'] = {
     name: hashlib.sha256((src / 'Contents/Resources/Documents/std' / name).read_bytes()).hexdigest()
     for name in ('main.wasm', 'sources.tar')
