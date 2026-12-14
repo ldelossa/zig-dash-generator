@@ -5,6 +5,7 @@ import hashlib
 import io
 from html.parser import HTMLParser
 import json
+import re
 from pathlib import Path
 import shutil
 import sqlite3
@@ -42,9 +43,14 @@ class Headings(HTMLParser):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--version', required=True, choices=sorted(REGISTRY))
+    p.add_argument('--version', required=True)
+    p.add_argument('--allow-unsupported', action='store_true', help='Acquire a candidate release for adapter development; does not bypass build validation')
     p.add_argument('--output', required=True, type=Path)
     a = p.parse_args()
+    if not re.fullmatch(r'\d+\.\d+\.\d+', a.version):
+        p.error('Expected a stable version')
+    if a.version not in REGISTRY and not a.allow_unsupported:
+        p.error('No adapter for ' + a.version + '; use --allow-unsupported only for parser development')
     target = a.output.resolve()
     if target.exists():
         raise SystemExit('Output exists; use a fresh destination')
@@ -93,7 +99,8 @@ def main():
                           [('std', 'Namespace', 'std/index.html#std')] + parser.rows)
         (root / 'meta.json').write_text(json.dumps({'name': 'Zig', 'version': a.version}))
         (root / 'provenance.json').write_text(json.dumps(provenance, indent=2))
-        select(a.version, root)
+        if a.version in REGISTRY:
+            select(a.version, root)
         shutil.move(str(root), str(target))
     print('Prepared:', target)
 

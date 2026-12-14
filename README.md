@@ -56,7 +56,8 @@ replacement of an installed docset.
 When using `build.py` directly, the version argument must match source metadata
 when available. The 0.16.0 input used here is the installed docset whose metadata
 reports 0.16.0; it is not an independently verified official release archive.
-Publishing Dash update feeds remains future work.
+GitHub Releases and the `feeds` branch provide installable archives and Dash
+subscription feeds. See [AUTOMATION.md](AUTOMATION.md).
 
 The generator rebuilds the search index from resolved declarations. Stale names
 in the supplied index are excluded and listed in `build-report.json`. References
@@ -72,9 +73,11 @@ Keep the original Zig documentation license with redistributed builds.
 
 ## Release automation
 
-See [AUTOMATION.md](AUTOMATION.md) for the proposed release tracking, agent-assisted
-parser updates, and versioned artifact publishing workflow. This design is not
-yet enabled as scheduled automation.
+Daily release discovery, validated artifact publishing, and manual backfills are
+enabled. [AUTOMATION.md](AUTOMATION.md) describes the workflows, feed URLs, and
+one-time credential setup for agent-assisted parser repair. Ordinary builds work
+without an agent API key. Newly published unsupported versions create repair
+requests instead of being silently assigned a guessed parser.
 
 ## License
 
