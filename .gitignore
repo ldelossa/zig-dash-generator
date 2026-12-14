@@ -1,8 +1,0 @@
-__pycache__/
-*.py[cod]
-.DS_Store
-work/
-build/
-*.docset/
-*.tar.gz
-*.tar.xz
