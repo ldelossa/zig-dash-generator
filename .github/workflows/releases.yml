@@ -1,0 +1,163 @@
+name: Docset releases
+on:
+  schedule:
+    - cron: '23 3 * * *'
+  workflow_dispatch:
+    inputs:
+      versions:
+        description: 'Comma-separated stable versions to backfill; blank discovers all new releases'
+        type: string
+        default: ''
+  push:
+    branches: [main]
+    paths: ['adapters.json', 'release-policy.json', '*.py', '*.mjs', '.github/workflows/releases.yml']
+permissions:
+  contents: read
+concurrency:
+  group: docset-releases
+  cancel-in-progress: false
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    outputs:
+      versions: ${{ steps.plan.outputs.versions }}
+      unsupported: ${{ steps.plan.outputs.unsupported }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_VERSIONS: ${{ inputs.versions }}
+        run: python3 release_jobs.py discover --versions "$INPUT_VERSIONS" --github-output "$GITHUB_OUTPUT"
+  build:
+    needs: discover
+    if: needs.discover.outputs.versions != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        version: ${{ fromJSON(needs.discover.outputs.versions) }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: '26'
+      - name: Test generator
+        run: python3 -m unittest discover -s . -p 'test_*.py'
+      - name: Fetch official documentation
+        env:
+          VERSION: ${{ matrix.version }}
+        run: |
+          mkdir -p work
+          set -o pipefail
+          python3 -u fetch.py --version "$VERSION" --output work/input.docset 2>&1 | tee work/fetch.log
+      - name: Build and validate
+        env:
+          VERSION: ${{ matrix.version }}
+        run: |
+          set -o pipefail
+          python3 -u build.py --source work/input.docset --version "$VERSION" --output "work/Zig $VERSION Static.docset" 2>&1 | tee work/build.log
+      - name: Package validated docset
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ matrix.version }}
+        run: python3 release_jobs.py package --version "$VERSION" --docset "work/Zig $VERSION Static.docset" --directory dist
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: release-${{ matrix.version }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
+      - name: Record failed version
+        if: failure()
+        env:
+          VERSION: ${{ matrix.version }}
+        run: |
+          mkdir -p failure
+          python3 -c 'import json,os; open("failure/request.json","w").write(json.dumps({"version":os.environ["VERSION"]}))'
+      - uses: actions/upload-artifact@v7.0.2
+        if: failure()
+        with:
+          name: parser-failure-${{ matrix.version }}
+          path: |
+            failure/request.json
+            work/*.log
+          retention-days: 30
+  publish:
+    needs: [discover, build]
+    if: ${{ always() && !cancelled() && needs.discover.result == 'success' }}
+    permissions:
+      contents: write
+      actions: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8.0.2
+        if: needs.discover.outputs.versions != '[]'
+        with:
+          pattern: release-*
+          path: packages
+      - name: Publish complete releases and update Dash feeds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p packages
+          python3 release_jobs.py publish --directory packages
+  repair-requests:
+    needs: [discover, build]
+    if: ${{ always() && !cancelled() && needs.discover.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8.0.2
+        continue-on-error: true
+        with:
+          pattern: parser-failure-*
+          path: failures
+      - name: Collect parser repair requests
+        env:
+          UNSUPPORTED: ${{ needs.discover.outputs.unsupported }}
+        run: |
+          mkdir -p repair
+          python3 - <<'PY'
+          import json,os
+          from pathlib import Path
+          versions=set(json.loads(os.environ['UNSUPPORTED']))
+          for p in Path('failures').rglob('request.json'):
+              versions.add(json.loads(p.read_text())['version'])
+          Path('repair/requests.json').write_text(json.dumps(sorted(versions)))
+          with open(os.environ['GITHUB_ENV'],'a') as f:
+              f.write('REPAIR_VERSIONS='+','.join(sorted(versions))+'\n')
+          PY
+      - name: Open deduplicated repair issues
+        if: env.REPAIR_VERSIONS != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python3 release_jobs.py request-repairs --versions "$REPAIR_VERSIONS" --run-url "$RUN_URL"
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: repair-requests
+          path: repair/requests.json
+          retention-days: 30

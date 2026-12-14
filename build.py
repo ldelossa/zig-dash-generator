@@ -92,4 +92,7 @@ info = {
 (dst / 'build-report.json').write_text(json.dumps(result['report'], indent=2))
 print(json.dumps({k: v for k, v in result['report'].items() if k not in ('excludedOriginalEntries', 'unresolvedSymbols')}, indent=2))
 print('Built:', dst)
-subprocess.run(['python3', str(Path(__file__).with_name('validate.py')), str(dst)], check=True)
+validation = subprocess.run(['python3', str(Path(__file__).with_name('validate.py')), str(dst)], check=True, capture_output=True, text=True)
+print(validation.stdout, end='', flush=True)
+result['report']['validation'] = {'passed': True, 'summary': validation.stdout.strip().splitlines()}
+(dst / 'build-report.json').write_text(json.dumps(result['report'], indent=2))
