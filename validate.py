@@ -5,6 +5,7 @@ from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
 import sqlite3
+from search_metadata import target_path
 from urllib.parse import unquote, urlsplit
 
 class Page(HTMLParser):
@@ -46,7 +47,7 @@ for f, page in pages.items():
 with sqlite3.connect(a.docset / 'Contents/Resources/docSet.dsidx') as c:
     entries = list(c.execute('select name,path from searchIndex'))
 for name, href in entries:
-    u = urlsplit(href)
+    u = urlsplit(target_path(href))
     target = (docs / unquote(u.path)).resolve()
     if not target.exists():
         errors.append(f'Missing index target: {name} -> {href}')

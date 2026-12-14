@@ -5,7 +5,10 @@ It renders documentation at build time using the original WASM
 engine, writes static HTML, rewrites internal links, and builds a Dash SQLite
 search index. Generated page names use readable symbol names, such as
 `std.mem.Allocator.html`, so Dash search results do not expose opaque IDs.
-Case-insensitive collisions and very long names receive a short digest suffix.
+Case-insensitive collisions and very long names receive a short digest suffix
+internally. Dash-specific display metadata keeps those suffixes out of search
+results: symbols show a short name with their containing namespace in grey
+(e.g. `Allocator` beside `std.mem`), while fully qualified names remain searchable.
 No JavaScript, server, or network connection is needed to read
 the resulting std documentation.
 
