@@ -9,6 +9,6 @@
   },
   "0.17.1": {
     "engine": "wasm-autodoc-v1",
-    "status": "pending-official-validation"
+    "status": "verified-official-docs"
   }
 }

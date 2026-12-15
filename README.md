@@ -34,11 +34,12 @@ python3 validate.py '/path/to/Zig 0.17.0 Static.docset'
 records download URLs and SHA-256 fingerprints. Downloads require network access.
 It does not install or execute a Zig compiler.
 
-`adapters.json` permits only 0.16.0 and 0.17.0. Both route to the WASM autodoc
+`adapters.json` permits 0.16.0, 0.17.0, and 0.17.1. All route to the WASM autodoc
 adapter; the input category constants and required WASM exports are checked.
-0.16.0 was built and tested using the installed docset. 0.17.0 was built from
-the official release documentation and verified in Dash, including its native
-table of contents and source views. The preflight rejects changed ABIs; add a
+The 0.16.0 and 0.17.0 archives were built and validated from official
+release documentation. Local generated docsets were also verified in Dash,
+including native tables of contents and source views. New versions must pass
+the same full-build validation before publication. The preflight rejects changed ABIs; add a
 new renderer/adapter when a release changes its documentation format.
 Unsupported versions fail rather than falling back to a guessed parser.
 
@@ -54,8 +55,8 @@ input. The output directory must not already exist, preventing accidental
 replacement of an installed docset.
 
 When using `build.py` directly, the version argument must match source metadata
-when available. The 0.16.0 input used here is the installed docset whose metadata
-reports 0.16.0; it is not an independently verified official release archive.
+when available. An early local 0.16.0 build used the installed contributed docset; published
+archives use freshly downloaded official documentation.
 GitHub Releases and the `feeds` branch provide installable archives and Dash
 subscription feeds. See [AUTOMATION.md](AUTOMATION.md).
 

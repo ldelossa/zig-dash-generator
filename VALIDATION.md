@@ -1,13 +1,15 @@
 # Validation
 
-Both official-source backfills are published as GitHub Releases:
+The official-source releases are published as GitHub Releases:
 
 | Input | HTML pages | Search entries | Dash anchors | Invalid links/anchors | Std pages without TOC |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Official Zig 0.16.0 docs | 26,248 | 45,241 | 120,733 | 0 | 0 |
 | Official Zig 0.17.0 docs | 27,384 | 48,301 | 127,786 | 0 | 0 |
 
-The release workflow passed for both versions. Downloaded packages passed all
+| Official Zig 0.17.1 docs | 27,396 | 48,326 | 127,843 | 0 | 0 |
+
+The release workflow passed for all three versions. Downloaded packages passed all
 SHA-256 checks, and their SQLite indexes contain native Dash short-name and
 namespace metadata (for example, `Allocator` with `std.mem` as its description).
 Fifteen unit tests pass, covering adapters, normalization, filenames, search

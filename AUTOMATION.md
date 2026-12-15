@@ -39,6 +39,7 @@ The `feeds` branch contains stable subscription URLs:
 - Latest stable: `https://raw.githubusercontent.com/ldelossa/zig-dash-generator/feeds/latest.xml`
 - Version-specific: `https://raw.githubusercontent.com/ldelossa/zig-dash-generator/feeds/0.16.0.xml`
 - Version-specific: `https://raw.githubusercontent.com/ldelossa/zig-dash-generator/feeds/0.17.0.xml`
+- Version-specific: `https://raw.githubusercontent.com/ldelossa/zig-dash-generator/feeds/0.17.1.xml`
 
 Feeds advance only after a validated archive is published. Numeric version
 ordering prevents a backfill of an older release from moving the latest feed
