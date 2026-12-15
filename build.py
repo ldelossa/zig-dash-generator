@@ -50,9 +50,10 @@ docs.mkdir(parents=True)
 license_file = src / 'Contents/Resources/LICENSE'
 if license_file.exists():
     shutil.copy2(license_file, dst / 'Contents/Resources/LICENSE')
-for icon in ('icon.png', 'icon@2x.png'):
-    if (src / icon).exists():
-        shutil.copy2(src / icon, dst / icon)
+# Use the bundled Zig mark even when official documentation has no docset icon.
+shutil.copy2(Path(__file__).with_name('assets') / 'icon.png', dst / 'icon.png')
+shutil.copy2(Path(__file__).with_name('third_party') / 'ZIG_WEBSITE_LICENSE',
+             dst / 'Contents/Resources/ZIG_WEBSITE_LICENSE')
 if (src / 'provenance.json').exists():
     shutil.copy2(src / 'provenance.json', dst / 'provenance.json')
 for item in (src / 'Contents/Resources/Documents').iterdir():

@@ -10,7 +10,7 @@ on:
         default: ''
   push:
     branches: [main]
-    paths: ['adapters.json', 'release-policy.json', '*.py', '*.mjs', '.github/workflows/releases.yml']
+    paths: ['assets/**', 'third_party/**', 'adapters.json', 'release-policy.json', '*.py', '*.mjs', '.github/workflows/releases.yml']
 permissions:
   contents: read
 concurrency:
