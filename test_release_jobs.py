@@ -10,9 +10,9 @@ from release_jobs import candidates, feed, archive_docset, tag_for, version_key
 
 class ReleaseJobTests(unittest.TestCase):
     def test_backfill_and_discovery_ignore_old_and_unstable_and_published(self):
-        releases = {v: {} for v in ('master','0.15.2','0.16.0','0.17.0','0.17.1','0.18.0-dev.1')}
+        releases = {v: {} for v in ('master','0.15.2','0.16.0','0.17.0','0.17.1','0.18.0','0.18.0-dev.1')}
         result = candidates(releases, {tag_for('0.16.0')})
-        self.assertEqual(result, {'versions': ['0.17.0'], 'unsupported': ['0.17.1']})
+        self.assertEqual(result, {'versions': ['0.17.0', '0.17.1'], 'unsupported': ['0.18.0']})
         self.assertEqual(candidates(releases, set(), '0.16.0,0.17.0')['versions'], ['0.16.0','0.17.0'])
         with self.assertRaises(ValueError): candidates(releases, set(), '0.19.0')
         with self.assertRaises(ValueError): version_key('0.17.0; echo unsafe')

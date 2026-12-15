@@ -19,7 +19,8 @@ class GeneratorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             root = Path(t)
             self.fixture(root)
-            self.assertEqual(select('0.16.0', root)['engine'], select('0.17.0', root)['engine'])
+            for version in ('0.16.0', '0.17.0', '0.17.1'):
+                self.assertEqual(select(version, root)['engine'], 'wasm-autodoc-v1')
             with self.assertRaisesRegex(ValueError, 'Unsupported Zig version'):
                 select('0.18.0', root)
 
